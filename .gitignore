@@ -1,0 +1,29 @@
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+*.tfvars
+!*.example.tfvars
+
+# Kubernetes and cloud credentials
+kubeconfig
+*.kubeconfig
+.env
+.env.*
+
+# Claude Code, personal settings
+CLAUDE.local.md
+.claude/settings.local.json
+
+# Local working notes, not for publication
+PROGRESS.md
+LEARNING.md
+.ai/
