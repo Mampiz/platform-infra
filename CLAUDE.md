@@ -31,15 +31,15 @@ Phase 0 (AI workflow and repo setup). There is no Terraform or Argo CD code yet.
 
 ## Verification before handing a change to Josep
 
-Run, in order, and report the result of each:
+Run `make check` (format, validate, tflint, trivy config; it fails on any HIGH or CRITICAL finding). For a Terraform change, then run `terraform plan -out=tfplan` and summarise what it creates, changes and destroys. For Kubernetes manifests also run `kubeconform` with a pinned Kubernetes version (no manifests yet, so no make target yet).
 
-1. `terraform fmt -check -recursive` and `terraform validate`
-2. `tflint`
-3. `trivy config .`
-4. `kubeconform` with a pinned Kubernetes version for any manifest
-5. `terraform plan -out=tfplan`, then summarise what it creates, changes and destroys
+A trivy exception needs a `#trivy:ignore:<id>` comment with the reason next to it. Never silence a finding without saying why.
 
-Currently installed: `kind`, `kubectl`, `helm`, `kubeconform`, `make`. Not yet installed: `terraform`, `tflint`, `trivy`, `aws`, `argocd`. Installing them is a Phase 0 task.
+Installed: `terraform`, `tflint`, `trivy`, `kubeconform`, `kind`, `kubectl`, `helm`, `make`. Not yet installed: `aws` CLI, `argocd`.
+
+## Local AWS emulator
+
+Start it with `EMULATOR_TELEMETRY=off aws-emulator` (HTTPS on 127.0.0.1:9297, everything in memory), then `source experiments/aws-emulator/env.sh` in the shell that runs Terraform: it points the AWS variables at the emulator and unsets real credentials. Pin the AWS provider to `~> 5.0` against it. Stop the emulator when you finish: it uses RAM, and everything it created disappears on stop.
 
 ## Repo map
 
