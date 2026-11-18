@@ -15,6 +15,8 @@ resource "aws_vpc" "main" {
   tags = { Name = "platform-infra-spike" }
 }
 
+# Public by design: this is the subnet that gets a route to the internet gateway.
+#trivy:ignore:AVD-AWS-0164
 resource "aws_subnet" "public" {
   vpc_id                  = aws_vpc.main.id
   cidr_block              = cidrsubnet(var.vpc_cidr, 8, 1)
@@ -34,6 +36,8 @@ resource "aws_internet_gateway" "main" {
   vpc_id = aws_vpc.main.id
 }
 
+# SSE-S3 is the default; a customer managed KMS key is not worth it in a spike.
+#trivy:ignore:AVD-AWS-0132
 resource "aws_s3_bucket" "state" {
   bucket = "platform-infra-spike-state"
 }
@@ -44,4 +48,13 @@ resource "aws_s3_bucket_versioning" "state" {
   versioning_configuration {
     status = "Enabled"
   }
+}
+
+resource "aws_s3_bucket_public_access_block" "state" {
+  bucket = aws_s3_bucket.state.id
+
+  block_public_acls       = true
+  block_public_policy     = true
+  ignore_public_acls      = true
+  restrict_public_buckets = true
 }
