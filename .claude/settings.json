@@ -28,7 +28,8 @@
       "Bash(make destroy *)",
       "Read(~/.aws/**)",
       "Read(~/.kube/**)",
-      "Read(~/.ssh/**)"
+      "Read(~/.ssh/**)",
+      "Edit(.claude/settings.json)"
     ]
   }
 }
