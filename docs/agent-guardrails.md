@@ -7,7 +7,7 @@ Coding agents write most of the Terraform and manifests in this repository. They
 | Layer | What it does | What it does not do | Status |
 |---|---|---|---|
 | Instructions (`CLAUDE.md`) | States the intent: any command that creates, changes or deletes real resources is handed to a human | Nothing enforces it; long sessions and prompt injection can override it | In place |
-| Command deny rules (`.claude/settings.json`) | Blocks `terraform apply`, `destroy`, `state rm`, `kubectl delete`, `argocd app delete` and the `make` targets that wrap them, in every permission mode | Matches command text only, so `bash -c` or an unlisted wrapper can slip past | Planned |
+| Command deny rules (`.claude/settings.json`) | Blocks `terraform apply`, `destroy`, `state rm`, `kubectl delete`, `argocd app delete` and the `make` targets that wrap them, in every permission mode | Matches command text only, so `bash -c` or an unlisted wrapper can slip past | In place (`.claude/settings.json`), loaded from the next session |
 | Sandbox | Limits which files and hosts agent shell commands can reach; no read access to `~/.aws`, `~/.kube`, `~/.ssh` | Does not understand what a Terraform command will do | Planned |
 | Credentials | Agents use a read-only AWS role that can run `plan` but cannot create or delete anything; applies use a separate human role | Nothing: this is the real boundary | Planned, before the first real AWS account |
 
