@@ -17,3 +17,9 @@ Terraform and Argo CD for running a small internal platform for AI workloads on 
 - **Argo CD** reconciles everything inside the cluster from this repository.
 
 Everything comes up and goes down on demand, and is tested locally on `kind` and an AWS emulator before it touches a real cloud account.
+
+## Decisions
+
+- [ADR 0001: cloud provider and Kubernetes service](docs/adr/0001-cloud-provider.md)
+- [ADR 0002: boundary between Terraform and Argo CD](docs/adr/0002-terraform-argocd-boundary.md)
+- [Agent guardrails](docs/agent-guardrails.md)
