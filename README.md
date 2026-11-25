@@ -22,4 +22,5 @@ Everything comes up and goes down on demand, and is tested locally on `kind` and
 
 - [ADR 0001: cloud provider and Kubernetes service](docs/adr/0001-cloud-provider.md)
 - [ADR 0002: boundary between Terraform and Argo CD](docs/adr/0002-terraform-argocd-boundary.md)
+- [ADR 0003: secrets stay out of the Terraform state](docs/adr/0003-secrets-outside-state.md)
 - [Agent guardrails](docs/agent-guardrails.md)
