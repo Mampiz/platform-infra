@@ -39,7 +39,7 @@ Installed: `terraform`, `tflint`, `trivy`, `kubeconform`, `kind`, `kubectl`, `he
 
 ## Local AWS emulator
 
-Start it with `EMULATOR_TELEMETRY=off aws-emulator` (HTTPS on 127.0.0.1:9297, everything in memory), then `source experiments/aws-emulator/env.sh` in the shell that runs Terraform: it points the AWS variables at the emulator and unsets real credentials. Pin the AWS provider to `~> 5.0` against it. Stop the emulator when you finish: it uses RAM, and everything it created disappears on stop.
+Start it with `EMULATOR_TELEMETRY=off aws-emulator` (HTTPS on 127.0.0.1:9297, everything in memory), then `source infra/emulator/env.sh` in the shell that runs Terraform: it points the AWS variables at the emulator and unsets real credentials. Pin the AWS provider to `~> 5.0` against it. Stop the emulator when you finish: it uses RAM, and everything it created disappears on stop.
 
 ## Repo map
 
