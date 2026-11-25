@@ -5,9 +5,9 @@ TF_DIRS := $(shell find . -name '*.tf' -not -path '*/.terraform/*' -not -path '.
 export TF_PLUGIN_CACHE_DIR ?= $(HOME)/.terraform.d/plugin-cache
 $(shell mkdir -p $(TF_PLUGIN_CACHE_DIR))
 
-.PHONY: check fmt validate lint scan
+.PHONY: check fmt validate lint scan secrets
 
-check: fmt validate lint scan
+check: fmt validate lint scan secrets
 
 fmt:
 	terraform fmt -check -recursive
@@ -29,3 +29,7 @@ lint:
 
 scan:
 	trivy config --exit-code 1 --severity HIGH,CRITICAL --quiet .
+
+# Fails if something that looks like a credential is in the repository.
+secrets:
+	trivy fs --scanners secret --exit-code 1 --quiet --skip-dirs .terraform --skip-dirs .tf-check --skip-dirs .ai --skip-dirs .git .
