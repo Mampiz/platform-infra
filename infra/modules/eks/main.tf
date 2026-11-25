@@ -137,3 +137,13 @@ resource "aws_eks_node_group" "this" {
   # The role must already have its permissions when the nodes start.
   depends_on = [aws_iam_role_policy_attachment.node]
 }
+
+# --- OIDC identity provider (IAM roles for service accounts) ------------------
+# The cluster signs a token for every pod. Registering the cluster's issuer in
+# IAM lets IAM verify those tokens, so a pod can assume a role with no static keys.
+resource "aws_iam_openid_connect_provider" "this" {
+  url            = aws_eks_cluster.this.identity[0].oidc[0].issuer
+  client_id_list = ["sts.amazonaws.com"]
+
+  tags = { Name = "${var.name}-oidc" }
+}
