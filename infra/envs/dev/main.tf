@@ -22,3 +22,12 @@ module "network" {
   az_count   = 2
   enable_nat = var.enable_nat
 }
+
+module "eks" {
+  source = "../../modules/eks"
+
+  name                = "platform-dev"
+  cluster_version     = var.eks_cluster_version
+  subnet_ids          = module.network.private_subnet_ids
+  public_access_cidrs = var.eks_public_access_cidrs
+}

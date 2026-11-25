@@ -14,3 +14,5 @@ export AWS_REGION=us-east-1
 export TF_VAR_region=us-east-1
 export TF_VAR_s3_use_path_style=true
 export TF_VAR_state_bucket_name=platform-infra-tfstate-local
+# A documentation range (RFC 5737), not a real address.
+export TF_VAR_eks_public_access_cidrs='["203.0.113.0/24"]'
