@@ -4,11 +4,11 @@ Integrator repo that moves Josep's Kubernetes projects (webapp-operator, idp-bac
 
 ## Status
 
-Phase 0 (AI workflow and repo setup). There is no Terraform or Argo CD code yet. Target cloud is AWS with EKS, pending ADR 0001 in Phase 1. Current phase and checklist: `PROGRESS.md` (local only).
+Everything that can be built without an AWS account is built: the Terraform stacks, the GitOps tree, CI and the scripts for the real environment. Nothing has been applied to AWS yet. Current phase and checklist: `PROGRESS.md` (local only).
 
 ## Hard rules
 
-1. **Never change real infrastructure.** Do not run `terraform apply`, `terraform destroy`, `terraform apply -destroy`, `terraform state rm`, `terraform state push`, `terraform import` against a real backend, `kubectl delete`, `argocd app delete`, `argocd app sync`, or any `make` target that wraps them (for example `make down`). Write the command and explain what it will do; Josep runs it. Some of these are also blocked in `.claude/settings.json`, but the list there only matches exact text, so this rule covers the intent: if a command would create, change or delete real resources, stop and hand it over.
+1. **Never change real infrastructure.** Do not run `terraform apply`, `terraform destroy`, `terraform apply -destroy`, `terraform state rm`, `terraform state push`, `terraform import` against a real backend, `kubectl delete`, `argocd app delete`, `argocd app sync`, or any `make` target that wraps them (`make bootstrap`, `make up`, `make down`, `make drift`), or `scripts/aws.sh`. Write the command and explain what it will do; Josep runs it. Some of these are also blocked in `.claude/settings.json`, but the list there only matches exact text, so this rule covers the intent: if a command would create, change or delete real resources, stop and hand it over.
 2. **Do not edit `.claude/settings.json`** or anything that loosens permissions without Josep's explicit approval in the current session.
 3. **Local first.** Use `kind` for Kubernetes and the AWS emulator for AWS APIs. Real AWS is for the final phases only. The emulator does not evaluate IAM, so a working plan there says nothing about IAM or security groups being correct.
 4. **Flag continuous cost.** Any resource that bills while idle (NAT gateway, EKS control plane, load balancers, ElastiCache, nodes) is named explicitly with an hourly estimate. Everything must come up and go down on demand.
@@ -31,11 +31,15 @@ Phase 0 (AI workflow and repo setup). There is no Terraform or Argo CD code yet.
 
 ## Verification before handing a change to Josep
 
-Run `make check` (format, validate, tflint, trivy config; it fails on any HIGH or CRITICAL finding). For a Terraform change, then run `terraform plan -out=tfplan` and summarise what it creates, changes and destroys. For Kubernetes manifests also run `kubeconform` with a pinned Kubernetes version (no manifests yet, so no make target yet).
+Run `make -j6 check`: format, validate, module tests with mocked providers, tflint, trivy (fails on HIGH or CRITICAL), secret scan, and rendering plus schema validation of everything under `gitops/`. For a Terraform change to the AWS stacks, also summarise what the plan creates, changes and destroys.
+
+A change to `gitops/` or to the Argo CD module is not verified until the `platform-e2e` workflow passes: it builds the platform on kind and runs `scripts/verify-platform.sh` and `scripts/demo-drift.sh`. Argo CD deploys what is pushed, so push the branch first.
+
+New `for_each` or `count` over values from other resources: use a map with static keys. `validate` and a test of the module alone do not catch unknown keys; `infra/envs/dev/tests` does.
 
 A trivy exception needs a `#trivy:ignore:<id>` comment with the reason next to it. Never silence a finding without saying why.
 
-Installed: `terraform`, `tflint`, `trivy`, `kubeconform`, `kind`, `kubectl`, `helm`, `make`. Not yet installed: `aws` CLI, `argocd`.
+Installed: `terraform`, `tflint`, `trivy`, `kubeconform`, `kind`, `kubectl`, `helm`, `make`, `aws`. Not installed: `argocd`, `jq`.
 
 ## Local AWS emulator
 
@@ -43,8 +47,11 @@ Start it with `EMULATOR_TELEMETRY=off aws-emulator` (HTTPS on 127.0.0.1:9297, ev
 
 ## Repo map
 
-- `README.md`: public overview.
-- `docs/agent-guardrails.md`: what coding agents may and may not do here, and how it is enforced.
+- `infra/modules/`: `network`, `eks`, `irsa-role`, `github-oidc-role`, `argocd`. Each has its tests in `tests/`.
+- `infra/bootstrap`, `infra/account`: once per AWS account. `infra/envs/dev`, `infra/envs/dev-argocd`: one session each. `infra/envs/kind`: local and CI.
+- `gitops/platform`: chart with one Argo CD Application per component. `gitops/components`: what those Applications deploy from this repository.
+- `scripts/`: `aws.sh` (real AWS, humans only), `wait-apps.sh`, `verify-platform.sh`, `demo-drift.sh`, `check-manifests.sh`, `seed-secrets.sh`.
+- `docs/`: `ARCHITECTURE.md`, `RUNBOOK.md`, `COST.md`, `agent-guardrails.md`, `adr/`.
 
 Local only, in `.gitignore`, never commit them:
 
