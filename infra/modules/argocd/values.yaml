@@ -1,0 +1,51 @@
+# One replica of each component and nothing this platform does not use. High
+# availability would double the pods for a cluster that lives for a few hours.
+dex:
+  enabled: false
+notifications:
+  enabled: false
+applicationSet:
+  replicas: 0
+
+configs:
+  params:
+    # TLS ends at the port-forward; nothing exposes the server outside.
+    server.insecure: true
+  cm:
+    # Argo CD stopped reporting the health of Application objects by default, and
+    # sync waves between Applications wait on exactly that. Without this the root
+    # app applies every wave at once and the first sync fails on missing CRDs.
+    resource.customizations.health.argoproj.io_Application: |
+      hs = {}
+      hs.status = "Progressing"
+      hs.message = ""
+      if obj.status ~= nil and obj.status.health ~= nil then
+        hs.status = obj.status.health.status
+        if obj.status.health.message ~= nil then
+          hs.message = obj.status.health.message
+        end
+      end
+      return hs
+
+controller:
+  metrics:
+    enabled: true
+  resources:
+    requests: { cpu: 100m, memory: 256Mi }
+    limits: { memory: 1Gi }
+server:
+  metrics:
+    enabled: true
+  resources:
+    requests: { cpu: 25m, memory: 64Mi }
+    limits: { memory: 256Mi }
+repoServer:
+  metrics:
+    enabled: true
+  resources:
+    requests: { cpu: 50m, memory: 128Mi }
+    limits: { memory: 512Mi }
+redis:
+  resources:
+    requests: { cpu: 10m, memory: 32Mi }
+    limits: { memory: 128Mi }
