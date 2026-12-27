@@ -20,7 +20,11 @@ check 60 "status-api lists hello" listed
 
 step "3. llm-gateway answers, with the key from the secret store"
 key="$(k -n llm-gateway get secret llm-gateway-credentials -o jsonpath='{.data.GATEWAY_API_KEYS}' | base64 -d | cut -d, -f1 | cut -d: -f2-)"
-k -n llm-gateway port-forward svc/llm-gateway 18080:80 >/dev/null 2>&1 &
+# The chart (1.0.1) gives its Redis the same labels it selects the gateway by, so
+# a port-forward to the Service can land on Redis. Name a gateway pod instead.
+gateway="$(k -n llm-gateway get pods -l 'app.kubernetes.io/name=llm-gateway,!app.kubernetes.io/component' \
+  --field-selector=status.phase=Running -o jsonpath='{.items[0].metadata.name}')"
+k -n llm-gateway port-forward "pod/${gateway}" 18080:8080 >/dev/null 2>&1 &
 forward=$!
 trap 'kill "${forward}" 2>/dev/null || true' EXIT
 body='{"model":"mock-1","messages":[{"role":"user","content":"ping"}]}'
@@ -53,11 +57,12 @@ SIGNED=ghcr.io/mampiz/provenance-gate@sha256:e246c4c3d688d6f468368b8b5e996bdff3d
 UNSIGNED=ghcr.io/mampiz/provenance-gate-unsigned@sha256:b8f49107dc80ba648e2389ce585f0f5bcb63126ea5b9123b1ec30982598f59b0
 # failurePolicy is Ignore, so until the webhook answers everything is admitted.
 # The refusal goes first: it can only come from the webhook.
-refused() { pod "${UNSIGNED}" | grep -q 'denied the request'; }
-admitted() { pod "${SIGNED}" | grep -q 'created (server dry run)'; }
+# kubectl exits with an error on a refusal, hence the "|| true".
+refused() { answer="$(pod "${UNSIGNED}" || true)"; [[ "${answer}" == *"no SLSA provenance"* ]]; }
+admitted() { [[ "$(pod "${SIGNED}" || true)" == *"created (server dry run)"* ]]; }
 check 90 "an image without provenance is refused" refused
 check 30 "an image built by the trusted workflow is admitted" admitted
-pod "${UNSIGNED}" | sed 's/^/        /' | cut -c1-400
+echo "        ${answer##*denied the request: }"
 
 step "5. Prometheus scrapes the platform"
 query() { proxy monitoring monitoring-prometheus:9090 "api/v1/query?query=$1" 2>/dev/null; }

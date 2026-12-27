@@ -23,6 +23,12 @@ A person runs this section. Prices are in [COST.md](COST.md).
 
 ### Once per account
 
+A new account gets 100 USD in credits, and up to 100 more for small tasks (creating a budget is one of them). Three things to know:
+
+- **Choose the paid plan.** The free plan leaves out services that could use up the credits quickly, and AWS does not say whether EKS is one of them. Credits work on both plans.
+- **Do not enable AWS Organizations or IAM Identity Center for it.** Joining an organisation ends the credits. That is why step 1 creates a plain IAM user.
+- **Create the account when you are ready to use it.** The credits have an expiry date from the day it is opened. It is in the Credits page of the billing console, and AWS's own pages do not agree on it (6 or 12 months).
+
 1. In the AWS console, turn on MFA for the root user. Then create an IAM user with `AdministratorAccess` and its own MFA, and use that one from now on.
 2. Sign in from the terminal. It opens the browser and stores no access key:
 
