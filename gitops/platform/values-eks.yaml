@@ -1,0 +1,3 @@
+externalSecrets:
+  provider: aws
+  # roleArn and region come from Terraform (infra/envs/dev-argocd).

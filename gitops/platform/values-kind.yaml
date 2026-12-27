@@ -1,0 +1,6 @@
+externalSecrets:
+  provider: fake
+
+metricsServer:
+  # kind's kubelets serve a self-signed certificate.
+  args: [--kubelet-insecure-tls]

@@ -1,0 +1,1 @@
+{{ include "platform.app" (dict "name" "workloads" "namespace" "idp-apps" "wave" 5 "sources" (include "platform.local" (dict "root" . "path" "workloads"))) }}

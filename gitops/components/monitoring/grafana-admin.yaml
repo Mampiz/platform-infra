@@ -1,0 +1,33 @@
+# A random Grafana password, generated once inside the cluster. It is never in
+# Git and nobody has to choose it. Read it with `make grafana-password`.
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: Password
+metadata:
+  name: grafana-admin
+spec:
+  length: 24
+  digits: 6
+  symbols: 0
+  noUpper: false
+  allowRepeat: true
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: grafana-admin
+spec:
+  # 0 means generate once: a new password on every refresh would lock out
+  # whoever is logged in.
+  refreshInterval: "0"
+  target:
+    name: grafana-admin
+    template:
+      data:
+        user: admin
+        password: "{{ .password }}"
+  dataFrom:
+    - sourceRef:
+        generatorRef:
+          apiVersion: generators.external-secrets.io/v1alpha1
+          kind: Password
+          name: grafana-admin

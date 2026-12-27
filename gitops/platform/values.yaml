@@ -1,0 +1,26 @@
+# Shared by every environment. values-kind.yaml and values-eks.yaml only hold
+# what really differs, so a component tested on kind is the one that runs on EKS.
+
+# Overwritten by Terraform with the repository and revision being deployed.
+source:
+  repoURL: https://github.com/Mampiz/platform-infra.git
+  targetRevision: main
+
+versions:
+  certManager: v1.22.0
+  externalSecrets: 3.0.0
+  kubePrometheusStack: 96.11.0
+  metricsServer: 3.14.0
+  webappOperator: 1.1.4
+  llmGateway: v1.0.1
+  provenanceGate: v0.1.0
+
+externalSecrets:
+  # aws reads Secrets Manager; fake serves fixed values, for clusters with no
+  # AWS account behind them.
+  provider: aws
+  region: eu-west-1
+  roleArn: ""
+
+metricsServer:
+  args: []

@@ -1,0 +1,5 @@
+apiVersion: v2
+name: secret-store
+description: The one place workloads read external secrets from.
+type: application
+version: 0.1.0

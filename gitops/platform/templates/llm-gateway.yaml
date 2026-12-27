@@ -1,0 +1,15 @@
+{{- define "platform.llmGateway.sources" -}}
+- repoURL: https://github.com/Mampiz/llm-gateway.git
+  targetRevision: {{ .Values.versions.llmGateway }}
+  path: deploy/helm/llm-gateway
+  helm:
+    releaseName: llm-gateway
+    valuesObject:
+      fullnameOverride: llm-gateway
+      secrets:
+        # Synced from the secret store by gitops/components/llm-gateway.
+        existingSecret: llm-gateway-credentials
+      serviceMonitor: { enabled: true }
+{{ include "platform.local" (dict "root" . "path" "llm-gateway") }}
+{{- end -}}
+{{ include "platform.app" (dict "name" "llm-gateway" "namespace" "llm-gateway" "wave" 4 "sources" (include "platform.llmGateway.sources" .)) }}

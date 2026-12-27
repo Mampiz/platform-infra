@@ -1,0 +1,6 @@
+{{- define "platform.provenanceGate.sources" -}}
+- repoURL: https://github.com/Mampiz/provenance-gate.git
+  targetRevision: {{ .Values.versions.provenanceGate }}
+  path: config/default
+{{- end -}}
+{{ include "platform.app" (dict "name" "provenance-gate" "namespace" "provenance-gate-system" "wave" 3 "sources" (include "platform.provenanceGate.sources" .)) }}

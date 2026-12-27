@@ -1,0 +1,1 @@
+{{ include "platform.app" (dict "name" "idp" "namespace" "idp-system" "wave" 4 "sources" (include "platform.local" (dict "root" . "path" "idp"))) }}

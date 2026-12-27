@@ -1,0 +1,19 @@
+# The two IDP services, from the manifests of their release. Backstage itself is
+# not here: idp-backstage does not publish an image of it.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - https://github.com/Mampiz/idp-backstage/releases/download/v0.1.0/status-api.yaml
+  - https://github.com/Mampiz/idp-backstage/releases/download/v0.1.0/scaffolder.yaml
+  - external-secret.yaml
+patches:
+  # The release uses NodePorts because it targets a laptop. On a real cluster
+  # that opens a port on every node for nothing.
+  - target:
+      kind: Service
+    patch: |
+      - op: replace
+        path: /spec/type
+        value: ClusterIP
+      - op: remove
+        path: /spec/ports/0/nodePort

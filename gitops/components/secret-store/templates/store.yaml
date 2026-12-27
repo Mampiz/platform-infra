@@ -1,0 +1,27 @@
+# Workloads name this store and a key. They do not know which backend is behind
+# it, so the same ExternalSecret works on kind and on EKS.
+apiVersion: external-secrets.io/v1
+kind: ClusterSecretStore
+metadata:
+  name: platform
+spec:
+  provider:
+    {{- if eq .Values.provider "aws" }}
+    # No credentials here: the controller's service account assumes an IAM role
+    # that can read these secrets and nothing else.
+    aws:
+      service: SecretsManager
+      region: {{ .Values.region }}
+    {{- else if eq .Values.provider "fake" }}
+    # Fixed, worthless values for clusters with no AWS account. The gateway runs
+    # its built-in mock provider, and the scaffolder starts but cannot create
+    # repositories.
+    fake:
+      data:
+        - key: platform-dev/llm-gateway
+          value: '{"OPENAI_API_KEY":"","ANTHROPIC_API_KEY":"","GATEWAY_API_KEYS":"local:local-only-not-a-secret"}'
+        - key: platform-dev/scaffolder
+          value: '{"token":"local-only-not-a-token"}'
+    {{- else }}
+    {{- fail "provider must be aws or fake" }}
+    {{- end }}

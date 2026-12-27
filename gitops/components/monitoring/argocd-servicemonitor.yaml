@@ -1,0 +1,19 @@
+# Argo CD is installed before the ServiceMonitor CRD exists, so its own chart
+# cannot create this.
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: argocd
+spec:
+  namespaceSelector:
+    matchNames: [argocd]
+  selector:
+    matchLabels:
+      app.kubernetes.io/part-of: argocd
+    matchExpressions:
+      - key: app.kubernetes.io/component
+        operator: In
+        values: [application-controller, server, repo-server]
+  endpoints:
+    - port: http-metrics
+      interval: 30s

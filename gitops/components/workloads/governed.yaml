@@ -1,0 +1,33 @@
+# A namespace where provenance-gate enforces: a pod only runs if its image was
+# built by the workflow named in a BuildIdentity. scripts/verify-platform.sh
+# checks it with an image that qualifies and one that does not.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: governed
+  labels:
+    provenance.miportfolio.com/enforce: "true"
+---
+apiVersion: provenance.miportfolio.com/v1alpha1
+kind: BuildIdentity
+metadata:
+  name: signed-release
+  namespace: governed
+spec:
+  subjects:
+    - apiVersion: v1
+      kind: Pod
+      selector:
+        matchLabels:
+          app: signed-release
+  # The unsigned image is listed on purpose. Its repository is allowed, so what
+  # refuses it is the missing provenance and not the name.
+  imageRepositories:
+    - ghcr.io/mampiz/provenance-gate
+    - ghcr.io/mampiz/provenance-gate-unsigned
+  provenance:
+    issuer: https://token.actions.githubusercontent.com
+    builder: https://github.com/Mampiz/provenance-gate/.github/workflows/build-sign.yml@refs/heads/main
+    sourceRepository: https://github.com/Mampiz/provenance-gate
+    workflowPath: .github/workflows/release.yml
+    workflowRef: refs/heads/main

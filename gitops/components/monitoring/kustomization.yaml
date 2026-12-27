@@ -1,0 +1,15 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: monitoring
+resources:
+  - grafana-admin.yaml
+  - argocd-servicemonitor.yaml
+configMapGenerator:
+  # Copies of the dashboards in the webapp-operator and llm-gateway repositories.
+  - name: platform-dashboards
+    files:
+      - dashboards/webapp-operator.json
+      - dashboards/llm-gateway.json
+    options:
+      labels:
+        grafana_dashboard: "1"

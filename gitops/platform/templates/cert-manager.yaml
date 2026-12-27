@@ -1,0 +1,10 @@
+{{- define "platform.certManager.sources" -}}
+- repoURL: https://charts.jetstack.io
+  chart: cert-manager
+  targetRevision: {{ .Values.versions.certManager }}
+  helm:
+    valuesObject:
+      crds:
+        enabled: true
+{{- end -}}
+{{ include "platform.app" (dict "name" "cert-manager" "namespace" "cert-manager" "wave" 0 "sources" (include "platform.certManager.sources" .)) }}

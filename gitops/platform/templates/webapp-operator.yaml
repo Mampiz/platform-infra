@@ -1,0 +1,15 @@
+{{- define "platform.webappOperator.sources" -}}
+- repoURL: ghcr.io/mampiz/charts
+  chart: webapp-operator
+  targetRevision: {{ .Values.versions.webappOperator }}
+  helm:
+    valuesObject:
+      webhook: { enable: true }
+      certManager: { enabled: true }
+      prometheus: { enabled: true }
+      rbac:
+        helpers:
+          # The IDP services bind to the viewer and editor roles created here.
+          enabled: true
+{{- end -}}
+{{ include "platform.app" (dict "name" "webapp-operator" "namespace" "webapp-operator-system" "wave" 3 "sources" (include "platform.webappOperator.sources" .)) }}

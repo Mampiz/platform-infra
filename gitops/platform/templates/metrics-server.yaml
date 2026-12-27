@@ -1,0 +1,9 @@
+{{- define "platform.metricsServer.sources" -}}
+- repoURL: https://kubernetes-sigs.github.io/metrics-server
+  chart: metrics-server
+  targetRevision: {{ .Values.versions.metricsServer }}
+  helm:
+    valuesObject:
+      args: {{ .Values.metricsServer.args | toJson }}
+{{- end -}}
+{{ include "platform.app" (dict "name" "metrics-server" "namespace" "kube-system" "wave" 0 "sources" (include "platform.metricsServer.sources" .)) }}

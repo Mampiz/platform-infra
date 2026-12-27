@@ -1,0 +1,26 @@
+# What the platform may deploy, and from where. An Application that points at
+# any other repository is refused by Argo CD.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: platform
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  description: Components of the internal platform
+  sourceRepos:
+    - {{ .Values.source.repoURL }}
+    - https://charts.jetstack.io
+    - https://charts.external-secrets.io
+    - https://kubernetes-sigs.github.io/metrics-server
+    - https://prometheus-community.github.io/helm-charts
+    - ghcr.io/mampiz/charts
+    - https://github.com/Mampiz/llm-gateway.git
+    - https://github.com/Mampiz/provenance-gate.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: "*"
+  clusterResourceWhitelist:
+    - group: "*"
+      kind: "*"
