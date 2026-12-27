@@ -64,6 +64,12 @@ Measured in CI, on a two-core runner:
   <img src="docs/assets/grafana-llm-gateway.png" width="100%" alt="Grafana dashboard of llm-gateway: error rate, throughput by outcome, latency, time to first token, tokens per second and rate limiting">
 </p>
 
+<details>
+<summary>The dashboard of webapp-operator, while 60 WebApps are created at once</summary>
+<br>
+<img src="docs/assets/grafana-webapp-operator.png" width="100%" alt="Grafana dashboard of webapp-operator: reconciles per second, no errors, latency and objects created">
+</details>
+
 **It is tested by what it does, not by what is running.** `verify-platform.sh` uses the platform the way its users do, and `demo-drift.sh` breaks it by hand to see who repairs it.
 
 <p align="center">
