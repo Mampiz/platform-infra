@@ -12,6 +12,10 @@ terraform {
 provider "aws" {
   region            = var.region
   s3_use_path_style = var.s3_use_path_style
+
+  default_tags {
+    tags = { project = "platform-infra", environment = "dev" }
+  }
 }
 
 module "network" {
@@ -31,11 +35,11 @@ module "eks" {
   subnet_ids          = module.network.private_subnet_ids
   public_access_cidrs = var.eks_public_access_cidrs
 
-  # A t3.medium takes 17 pods, whatever memory is left: that is how many
-  # addresses its network interfaces have. The platform runs about 40, so two
-  # nodes are not enough and a third is cheaper than two t3.large.
-  node_desired_size = 3
-  node_max_size     = 4
+  # Pods per node are limited by the addresses its network interfaces hold: 17 on
+  # a t3.medium, 35 on a t3.large. The platform runs about 40. Three t3.medium
+  # would be cheaper, but they need 6 vCPUs and a new AWS account may run 5.
+  node_instance_types = ["t3.large"]
+  node_desired_size   = 2
 }
 
 # --- Secrets the workloads read --------------------------------------------------
@@ -80,5 +84,5 @@ module "external_secrets_role" {
   oidc_issuer       = module.eks.oidc_issuer
   namespace         = "external-secrets"
   service_account   = "external-secrets"
-  policy_arns       = [aws_iam_policy.read_workload_secrets.arn]
+  policy_arns       = { read-secrets = aws_iam_policy.read_workload_secrets.arn }
 }

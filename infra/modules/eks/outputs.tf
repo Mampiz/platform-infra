@@ -27,8 +27,3 @@ output "node_role_arn" {
   description = "ARN of the IAM role used by the worker nodes."
   value       = aws_iam_role.node.arn
 }
-
-output "cluster_ca_data" {
-  description = "Base64 certificate authority of the cluster, needed by any client that talks to it."
-  value       = aws_eks_cluster.this.certificate_authority[0].data
-}

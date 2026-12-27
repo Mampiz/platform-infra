@@ -17,6 +17,10 @@ terraform {
 
 provider "aws" {
   region = var.region
+
+  default_tags {
+    tags = { project = "platform-infra", environment = "account" }
+  }
 }
 
 data "aws_caller_identity" "current" {}
