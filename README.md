@@ -8,6 +8,12 @@
 
 An internal platform for AI workloads on Kubernetes, from an empty AWS account to running services. Terraform builds the network, an EKS cluster and Argo CD. Argo CD builds everything else from this repository.
 
+<p align="center">
+  <img src="docs/assets/bootstrap.gif" alt="Argo CD brings up ten components in six waves on an empty cluster" width="720">
+</p>
+
+<p align="center"><em>An empty cluster after one <code>terraform apply</code>. Recorded from a CI run: the seconds are real, the waits are shortened.</em></p>
+
 > **Status.** The whole platform is built and checked on `kind` in CI, from nothing, on every change. The AWS side is written and tested with mocks, and has not been applied to a real account yet.
 
 ## What runs on it
@@ -33,6 +39,12 @@ terraform -chdir=infra/envs/kind apply
 KUBE_CONTEXT=kind-platform scripts/wait-apps.sh
 KUBE_CONTEXT=kind-platform scripts/verify-platform.sh
 ```
+
+`verify-platform.sh` checks that the platform does its job, not only that its pods run, and `demo-drift.sh` changes it by hand to see who puts it back:
+
+<p align="center">
+  <img src="docs/assets/verify.gif" alt="Every check passes, an unsigned image is refused, and two manual changes are reverted in seconds" width="720">
+</p>
 
 On AWS it is `make up` and `make down`. The [runbook](docs/RUNBOOK.md) has the setup and every step.
 
