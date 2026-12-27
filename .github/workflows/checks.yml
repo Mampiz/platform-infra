@@ -48,6 +48,13 @@ jobs:
           curl -fsSL "${base}/CHECKSUMS" | grep ' kubeconform-linux-amd64.tar.gz$' | sha256sum -c -
           sudo tar -xzf kubeconform-linux-amd64.tar.gz -C /usr/local/bin kubeconform
 
+      # The schemas come from raw.githubusercontent.com, which throttles runners.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/kubeconform
+          key: kubeconform-${{ hashFiles('scripts/check-manifests.sh', 'gitops/**') }}
+          restore-keys: kubeconform-
+
       - name: make check
         env:
           GITHUB_TOKEN: ${{ github.token }}
