@@ -48,9 +48,14 @@ done_at="$(date +%s)"
 
 # Two scrapes after the last change, so the rates below include all of it.
 sleep 65
-window="$(($(date +%s) - start))s"
-selector='controller="webapp"'
-quantile() { query "histogram_quantile($1, sum by (le) (increase(controller_runtime_reconcile_time_seconds_bucket{${selector}}[${window}])))"; }
+# Start a minute early: increase() needs a sample from before the burst, and the
+# whole burst fits between two scrapes.
+window="$(($(date +%s) - start + 60))s"
+# quantile Q HISTOGRAM SELECTOR
+quantile() {
+  query "histogram_quantile($1, sum by (le) (increase($2_bucket{$3}[${window}])))" | awk '{ printf "%.0f ms", $1 * 1000 }'
+}
+reconcile() { quantile "$1" controller_runtime_reconcile_time_seconds 'controller="webapp"'; }
 
 step "Result"
 nodes="$(k get nodes --no-headers | wc -l)"
@@ -58,7 +63,7 @@ printf '  nodes                       %s\n' "${nodes}"
 printf '  WebApps                     %s\n' "${COUNT}"
 printf '  accepted by the API in      %ss, webhooks included\n' "$((applied - start))"
 printf '  every child object after    %ss\n' "$((done_at - start))"
-printf '  reconcile p50               %ss\n' "$(quantile 0.5)"
-printf '  reconcile p95               %ss\n' "$(quantile 0.95)"
-printf '  peak queue depth (sampled)  %s\n' "$(query "max_over_time(workqueue_depth{name=\"webapp\"}[${window}])")"
-printf '  manager memory              %s bytes\n' "$(query 'process_resident_memory_bytes{job="webapp-operator-controller-manager-metrics-service"}')"
+printf '  reconcile p50               %s\n' "$(reconcile 0.5)"
+printf '  reconcile p95               %s\n' "$(reconcile 0.95)"
+printf '  wait in the queue, p95      %s\n' "$(quantile 0.95 workqueue_queue_duration_seconds 'name="webapp"')"
+printf '  manager memory              %s\n' "$(query 'process_resident_memory_bytes{job="webapp-operator-controller-manager-metrics-service"}' | awk '{ printf "%.0f MB", $1 / 1e6 }')"
