@@ -48,6 +48,16 @@ resource "aws_iam_role_policy" "cluster_kms" {
   })
 }
 
+# --- Control plane logs --------------------------------------------------------
+# EKS creates this group by itself if it does not exist, and then nobody deletes
+# it. Declaring it first puts a retention on it and makes destroy remove it.
+# Trivy AWS-0017 asks for a customer managed key; these logs hold no secrets.
+#trivy:ignore:AVD-AWS-0017
+resource "aws_cloudwatch_log_group" "cluster" {
+  name              = "/aws/eks/${var.name}/cluster"
+  retention_in_days = var.log_retention_days
+}
+
 # --- Cluster -----------------------------------------------------------------
 # The API endpoint has to be reachable from outside for kubectl and CI, so it is
 # public but limited to the ranges in public_access_cidrs. Trivy AWS-0040 flags
@@ -84,6 +94,7 @@ resource "aws_eks_cluster" "this" {
   depends_on = [
     aws_iam_role_policy_attachment.cluster,
     aws_iam_role_policy.cluster_kms,
+    aws_cloudwatch_log_group.cluster,
   ]
 }
 

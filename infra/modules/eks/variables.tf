@@ -62,3 +62,9 @@ variable "node_max_size" {
   description = "Maximum number of worker nodes."
   default     = 3
 }
+
+variable "log_retention_days" {
+  type        = number
+  description = "Days to keep the control plane logs in CloudWatch."
+  default     = 7
+}
