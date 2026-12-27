@@ -27,6 +27,6 @@ variable "az_count" {
 
 variable "enable_nat" {
   type        = bool
-  description = "Create one NAT gateway so private subnets can reach the internet. It bills about 0.045 USD per hour while it exists, so turn it off for tests that do not need it."
+  description = "Create one NAT gateway so private subnets can reach the internet. It bills 0.048 USD per hour in eu-west-1 while it exists, so turn it off for tests that do not need it."
   default     = true
 }
