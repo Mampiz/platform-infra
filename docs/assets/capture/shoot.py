@@ -37,26 +37,21 @@ with sync_playwright() as playwright:
 
     argocd = browser.new_context(device_scale_factor=2, color_scheme="dark")
     argocd.add_cookies([{"name": "argocd.token", "value": argocd_token(), "url": ARGOCD}])
-    preferences = {"version": 99, "theme": "dark", "hideSidebar": True, "appList": {"view": "tiles", "hideFilters": True}}
+    preferences = {"version": 99, "theme": "dark", "hideSidebar": True}
     argocd.add_init_script(
         f"if (!localStorage.getItem('view_preferences')) localStorage.setItem('view_preferences', {json.dumps(json.dumps(preferences))})"
     )
     page = argocd.new_page()
-    shoot(page, "argocd-applications", f"{ARGOCD}/applications?view=tiles", ".applications-tiles", (1500, 1000))
     tree = ".application-resource-tree__node"
-    shoot(page, "argocd-platform", f"{ARGOCD}/applications/argocd/platform?view=tree", tree, (1500, 1000))
-    shoot(page, "argocd-workloads", f"{ARGOCD}/applications/argocd/workloads?view=tree", tree, (1500, 700))
-    shoot(page, "argocd-llm-gateway", f"{ARGOCD}/applications/argocd/llm-gateway?view=tree", tree, (1700, 1000))
+    shoot(page, "argocd-platform", f"{ARGOCD}/applications/argocd/platform?view=tree", tree, (1500, 1170))
+    shoot(page, "argocd-workloads", f"{ARGOCD}/applications/argocd/workloads?view=tree", tree, (1900, 760))
 
     grafana = browser.new_context(device_scale_factor=2, color_scheme="dark")
     page = grafana.new_page()
     login = page.request.post(f"{GRAFANA}/login", data={"user": "admin", "password": os.environ["GRAFANA_PASSWORD"]})
     print("grafana login", login.status)
-    recent = "from=now-6m&to=now&kiosk&theme=dark"
+    recent = "from=now-5m&to=now&kiosk&theme=dark"
     panel = "[data-testid*='data-testid Panel header']"
     shoot(page, "grafana-llm-gateway", f"{GRAFANA}/d/llm-gateway?{recent}", panel, (1500, 1130), 9000)
     shoot(page, "grafana-webapp-operator", f"{GRAFANA}/d/webapp-operator?{recent}", panel, (1500, 940), 9000)
-    found = page.request.get(f"{GRAFANA}/api/search?query=Compute%20Resources%20%2F%20Cluster").json()
-    if found:
-        shoot(page, "grafana-cluster", f"{GRAFANA}{found[0]['url']}?{recent}", panel, (1500, 1100), 9000)
     browser.close()

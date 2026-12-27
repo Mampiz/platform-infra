@@ -80,7 +80,7 @@ def draw(c):
     text(522, 342, "and repairs", 12, "soft", anchor="middle")
 
     rows = [
-        ("WORKLOADS", [("WebApp resources", "ten lines each", None, "ink")]),
+        ("WORKLOADS", [("WebApp resources", "what a developer writes: image, port, limits", None, "ink")]),
         ("PLATFORM", [("webapp-operator", "runs the WebApps", None, "ink"),
                       ("llm-gateway", "one API, many LLMs", None, "ink"),
                       ("IDP services", "create and report", "backstage", "k8s")]),
