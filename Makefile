@@ -55,8 +55,8 @@ manifests:
 # --- Real AWS ------------------------------------------------------------------
 # A person runs these. They need an AWS session and they cost money: see
 # docs/RUNBOOK.md.
-.PHONY: bootstrap up verify drift down leftovers grafana-password
-bootstrap up verify drift down leftovers:
+.PHONY: bootstrap up verify scale drift down leftovers grafana-password
+bootstrap up verify scale drift down leftovers:
 	scripts/aws.sh $@
 
 KUBE_CONTEXT ?= platform-dev

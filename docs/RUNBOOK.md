@@ -60,6 +60,7 @@ A new account gets 100 USD in credits, and up to 100 more for small tasks (creat
 |---|---|---|---|
 | Up | `make up` | about 25 minutes, most of it EKS | `yes` once |
 | Prove it works | `make verify` | 3 minutes | nothing |
+| Measure the operator | `make scale` | 3 minutes | nothing |
 | Show Terraform drift | `make drift` | 1 minute | nothing |
 | Down | `make down` | about 15 minutes | `yes` once |
 

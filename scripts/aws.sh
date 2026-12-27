@@ -5,6 +5,7 @@
 #   scripts/aws.sh bootstrap   once per account: state bucket, budget, CI role
 #   scripts/aws.sh up          network, EKS and Argo CD, then waits for the apps
 #   scripts/aws.sh verify      the same checks that run on kind
+#   scripts/aws.sh scale       250 WebApps at once on the real cluster
 #   scripts/aws.sh drift       change the VPC by hand, find it with a plan, undo it
 #   scripts/aws.sh down        destroys what `up` created, then looks for leftovers
 #   scripts/aws.sh leftovers   lists anything that still bills
@@ -120,6 +121,11 @@ verify() {
   KUBE_CONTEXT="${CONTEXT}" "${ROOT}/scripts/demo-drift.sh"
 }
 
+scale() {
+  preflight
+  KUBE_CONTEXT="${CONTEXT}" "${ROOT}/scripts/scale-test.sh" 250
+}
+
 drift() {
   preflight
   allow_my_address
@@ -173,6 +179,6 @@ down() {
 }
 
 case "${1:-}" in
-  bootstrap | up | verify | drift | down | leftovers) "$1" ;;
-  *) sed -n '2,12s/^# \{0,1\}//p' "$0"; exit 2 ;;
+  bootstrap | up | verify | scale | drift | down | leftovers) "$1" ;;
+  *) sed -n '2,13s/^# \{0,1\}//p' "$0"; exit 2 ;;
 esac

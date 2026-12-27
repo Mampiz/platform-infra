@@ -73,6 +73,9 @@ jobs:
       - name: Drift is reverted
         run: scripts/demo-drift.sh
 
+      - name: The operator copes with 100 WebApps
+        run: scripts/scale-test.sh 100
+
       - name: A second plan is clean
         working-directory: infra/envs/kind
         env:
