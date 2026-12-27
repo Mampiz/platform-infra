@@ -1,0 +1,96 @@
+# The whole platform on a cluster built from nothing: Terraform installs
+# Argo CD, Argo CD installs the rest from the commit under test, and the scripts
+# prove that it works. No cloud account involved.
+name: platform-e2e
+
+on:
+  push:
+    branches: [main]
+    paths: ["gitops/**", "infra/modules/argocd/**", "infra/envs/kind/**", "scripts/**", ".github/kind/**", ".github/workflows/platform-e2e.yml"]
+  pull_request:
+    paths: ["gitops/**", "infra/modules/argocd/**", "infra/envs/kind/**", "scripts/**", ".github/kind/**", ".github/workflows/platform-e2e.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: platform-e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  KUBE_CONTEXT: kind-platform
+
+jobs:
+  kind:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: 1.17.2
+          terraform_wrapper: false
+
+      - uses: helm/kind-action@ea822c7bf1874f08e5a491df991c228edffc3376 # v1.15.2
+        with:
+          version: v0.33.0
+          config: .github/kind/platform.yaml
+          cluster_name: platform
+
+      # Only needed while the repository is private. The token expires with the
+      # job, and so does the cluster that holds it.
+      - name: Let Argo CD read this repository
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          kubectl create namespace argocd
+          kubectl -n argocd create secret generic platform-infra-repo \
+            --from-literal=type=git \
+            --from-literal=url="https://github.com/${GITHUB_REPOSITORY}.git" \
+            --from-literal=username=x-access-token \
+            --from-literal=password="${TOKEN}"
+          kubectl -n argocd label secret platform-infra-repo argocd.argoproj.io/secret-type=repository
+
+      - name: Install Argo CD with Terraform
+        working-directory: infra/envs/kind
+        env:
+          TF_VAR_revision: ${{ github.event.pull_request.head.sha || github.sha }}
+          TF_IN_AUTOMATION: "true"
+        run: |
+          terraform init -input=false
+          terraform apply -input=false -auto-approve
+
+      - name: Wait for every application
+        run: scripts/wait-apps.sh
+
+      - name: Verify the platform
+        run: scripts/verify-platform.sh
+
+      - name: Drift is reverted
+        run: scripts/demo-drift.sh
+
+      - name: A second plan is clean
+        working-directory: infra/envs/kind
+        env:
+          TF_VAR_revision: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: terraform plan -input=false -detailed-exitcode
+
+      - name: What the platform asks for
+        if: always()
+        run: |
+          echo "pods: $(kubectl get pods -A --no-headers --field-selector=status.phase=Running | wc -l)"
+          kubectl describe node | sed -n '/Allocated resources/,/Events/p'
+          kubectl top node || true
+
+      - name: Diagnose
+        if: failure()
+        run: |
+          kubectl -n argocd get applications -o wide
+          kubectl get pods -A -o wide
+          kubectl get events -A --field-selector type!=Normal --sort-by=.lastTimestamp | tail -40
+          kubectl -n argocd get applications -o json | jq -r '.items[] | select(.status.sync.status != "Synced" or .status.health.status != "Healthy") | .metadata.name as $n | (.status.conditions // [])[] | "\($n): \(.message)"'
+          kubectl -n argocd get applications -o json | jq -r '.items[] | .metadata.name as $n | (.status.resources // [])[] | select(.status == "OutOfSync" or (.health.status // "Healthy") != "Healthy") | "\($n): \(.kind)/\(.name) \(.status) \(.health.status // "") \(.health.message // "")"'
