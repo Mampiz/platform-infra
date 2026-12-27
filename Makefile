@@ -51,3 +51,14 @@ secrets:
 # Renders the GitOps side and validates it against the schemas.
 manifests:
 	scripts/check-manifests.sh
+
+# --- Real AWS ------------------------------------------------------------------
+# A person runs these. They need an AWS session and they cost money: see
+# docs/RUNBOOK.md.
+.PHONY: bootstrap up verify drift down leftovers grafana-password
+bootstrap up verify drift down leftovers:
+	scripts/aws.sh $@
+
+KUBE_CONTEXT ?= platform-dev
+grafana-password:
+	@kubectl --context $(KUBE_CONTEXT) -n monitoring get secret grafana-admin -o jsonpath='{.data.password}' | base64 -d; echo
