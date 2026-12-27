@@ -9,15 +9,16 @@ $(shell mkdir -p $(TF_PLUGIN_CACHE_DIR))
 # Print each target's output in one block when targets run in parallel.
 MAKEFLAGS += --output-sync=target
 
-.PHONY: check fmt validate test lint scan secrets
+.PHONY: check fmt validate test lint scan secrets manifests
 
-check: fmt validate test lint scan secrets
+check: fmt validate test lint scan secrets manifests
 
 fmt:
 	terraform fmt -check -recursive
 
 # Each directory gets its own TF_DATA_DIR under .tf-check/ (ignored by Git), so a
-# backend initialised for real work there cannot interfere with the check.
+# backend initialised for real work there cannot interfere with the check. The
+# plugin cache is not safe for concurrent downloads, so init takes a lock.
 VALIDATE := $(addprefix validate/,$(TF_DIRS))
 .PHONY: $(VALIDATE)
 validate: $(VALIDATE)
@@ -25,10 +26,10 @@ $(VALIDATE): validate/%:
 	@echo "validate $*"
 	@mkdir -p .tf-check/$(subst /,_,$*)
 	@cd $* && export TF_DATA_DIR=$(CURDIR)/.tf-check/$(subst /,_,$*) \
-		&& terraform init -backend=false -input=false >/dev/null \
+		&& flock $(TF_PLUGIN_CACHE_DIR)/.lock terraform init -backend=false -input=false >/dev/null \
 		&& terraform validate -no-color
 
-# Module tests with a mocked AWS provider: no account, no emulator, no cost.
+# Module tests with mocked providers: no account, no emulator, no cost.
 TEST := $(addprefix test/,$(TEST_DIRS))
 .PHONY: $(TEST)
 test: $(TEST)
@@ -46,3 +47,7 @@ scan:
 # Fails if something that looks like a credential is in the repository.
 secrets:
 	trivy fs --scanners secret --exit-code 1 --quiet --skip-dirs '**/.terraform' --skip-dirs .tf-check --skip-dirs .ai --skip-dirs .git .
+
+# Renders the GitOps side and validates it against the schemas.
+manifests:
+	scripts/check-manifests.sh
