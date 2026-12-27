@@ -6,7 +6,7 @@ variables {
   oidc_issuer       = "oidc.eks.eu-west-1.amazonaws.com/id/ABC"
   namespace         = "external-secrets"
   service_account   = "external-secrets"
-  policy_arns       = ["arn:aws:iam::123456789012:policy/read-one-secret"]
+  policy_arns       = { read = "arn:aws:iam::123456789012:policy/read-one-secret" }
 }
 
 run "trusts_exactly_one_service_account" {

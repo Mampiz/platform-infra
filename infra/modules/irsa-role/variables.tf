@@ -24,7 +24,7 @@ variable "service_account" {
 }
 
 variable "policy_arns" {
-  type        = list(string)
-  description = "ARNs of the permission policies to attach. Keep this list as short as the workload allows."
-  default     = []
+  type        = map(string)
+  description = "Permission policies to attach, as a name of your choice to ARN. A map and not a list: the ARN of a policy created in the same apply is unknown while planning, and for_each needs keys it knows."
+  default     = {}
 }
