@@ -16,3 +16,14 @@ retry() {
     sleep 3
   done
 }
+
+# check SECONDS DESCRIPTION COMMAND...: like retry, but a failure is recorded and
+# the script goes on, so one run shows everything that is wrong.
+FAILED=0
+check() {
+  local seconds="$1" what="$2"; shift 2
+  if retry "${seconds}" "$@"; then pass "${what}"; else
+    printf '  FAIL  %s\n' "${what}" >&2
+    FAILED=$((FAILED + 1))
+  fi
+}

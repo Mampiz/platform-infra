@@ -24,9 +24,9 @@ wait_healed idp-system status-api '{.spec.replicas}' 1 "Argo CD: replicas"
 
 step "2. Something the operator owns: change the image of hello"
 want="$(k -n idp-apps get webapp hello -o jsonpath='{.spec.image}')"
-container="$(k -n idp-apps get deploy hello -o jsonpath='{.spec.template.spec.containers[0].name}')"
-k -n idp-apps set image deploy/hello "${container}=nginxinc/nginx-unprivileged:1.26-alpine"
-wait_healed idp-apps hello '{.spec.template.spec.containers[0].image}' "${want}" "webapp-operator: image"
+container="$(k -n idp-apps get deploy hello-deployment -o jsonpath='{.spec.template.spec.containers[0].name}')"
+k -n idp-apps set image deploy/hello-deployment "${container}=nginxinc/nginx-unprivileged:1.26-alpine"
+wait_healed idp-apps hello-deployment '{.spec.template.spec.containers[0].image}' "${want}" "webapp-operator: image"
 
 cat <<'NOTE'
 
