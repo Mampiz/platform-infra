@@ -1,0 +1,71 @@
+# Plans against the real account, with a role that can only read and no stored
+# key: GitHub signs a token for this job and AWS exchanges it for credentials
+# that last an hour. Skipped until `make bootstrap` sets the two variables.
+name: terraform-plan
+
+on:
+  pull_request:
+    paths: ["infra/**", ".github/workflows/terraform-plan.yml"]
+  # Drift check. Only of the account stack: dev lives for hours, so between
+  # sessions its plan always says "create everything".
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  plan:
+    if: vars.AWS_PLAN_ROLE_ARN != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        stack: ${{ fromJSON(github.event_name == 'pull_request' && '["account", "envs/dev"]' || '["account"]') }}
+    env:
+      AWS_REGION: eu-west-1
+      TF_IN_AUTOMATION: "true"
+      TF_VAR_state_bucket_name: ${{ vars.TF_STATE_BUCKET }}
+      # A documentation range (RFC 5737). The real value is somebody's home
+      # address and does not belong in a public log.
+      TF_VAR_eks_public_access_cidrs: '["203.0.113.0/24"]'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: 1.17.2
+          terraform_wrapper: false
+
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ vars.AWS_PLAN_ROLE_ARN }}
+          aws-region: eu-west-1
+          mask-aws-account-id: true
+
+      # No lock: taking it means writing to the bucket, and this role cannot.
+      - name: Plan ${{ matrix.stack }}
+        working-directory: infra/${{ matrix.stack }}
+        run: |
+          terraform init -input=false \
+            -backend-config="bucket=${TF_VAR_state_bucket_name}" \
+            -backend-config="region=${AWS_REGION}"
+          status=0
+          terraform plan -input=false -lock=false -no-color -detailed-exitcode -out=tfplan || status=$?
+          [ "${status}" != 1 ] || exit 1
+          {
+            echo "### ${{ matrix.stack }}"
+            echo '```'
+            terraform show -no-color tfplan | grep -E '^(Plan:|No changes)|^  # ' || true
+            echo '```'
+          } >> "${GITHUB_STEP_SUMMARY}"
+          # On a pull request a change is the point. On a schedule it is drift.
+          if [ "${GITHUB_EVENT_NAME}" != pull_request ] && [ "${status}" = 2 ]; then
+            echo "::error::${{ matrix.stack }} has drifted from the code"
+            exit 1
+          fi
