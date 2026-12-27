@@ -38,29 +38,34 @@ module "eks" {
   node_max_size     = 4
 }
 
-# --- Secret for llm-gateway ----------------------------------------------------
-# Only the container. The value is written by scripts/seed-secrets.sh, so it
-# never reaches Terraform or its state (ADR 0003). The environment is destroyed
-# after every session, so there is no recovery window: the name must be free
-# for the next one.
+# --- Secrets the workloads read --------------------------------------------------
+# Only the containers. The values are written by scripts/seed-secrets.sh, so they
+# never reach Terraform or its state (ADR 0003). The environment is destroyed
+# after every session, so there is no recovery window: the names must be free for
+# the next one.
 # Trivy AWS-0098 asks for a customer managed key; the AWS managed one is free.
 #trivy:ignore:AVD-AWS-0098
-resource "aws_secretsmanager_secret" "llm_gateway" {
-  name                    = "platform-dev/llm-gateway"
-  description             = "Provider keys and client keys of llm-gateway."
+resource "aws_secretsmanager_secret" "workload" {
+  for_each = {
+    llm-gateway = "Provider keys and client keys of llm-gateway."
+    scaffolder  = "GitHub token the IDP scaffolder creates repositories with."
+  }
+
+  name                    = "platform-dev/${each.key}"
+  description             = each.value
   recovery_window_in_days = 0
 }
 
-resource "aws_iam_policy" "read_llm_gateway_secret" {
-  name        = "platform-dev-read-llm-gateway-secret"
-  description = "Read the llm-gateway secret and nothing else."
+resource "aws_iam_policy" "read_workload_secrets" {
+  name        = "platform-dev-read-workload-secrets"
+  description = "Read the secrets of the platform workloads and nothing else."
 
   policy = jsonencode({
     Version = "2012-10-17"
     Statement = [{
       Effect   = "Allow"
       Action   = ["secretsmanager:GetSecretValue", "secretsmanager:DescribeSecret"]
-      Resource = aws_secretsmanager_secret.llm_gateway.arn
+      Resource = [for s in aws_secretsmanager_secret.workload : s.arn]
     }]
   })
 }
@@ -75,5 +80,5 @@ module "external_secrets_role" {
   oidc_issuer       = module.eks.oidc_issuer
   namespace         = "external-secrets"
   service_account   = "external-secrets"
-  policy_arns       = [aws_iam_policy.read_llm_gateway_secret.arn]
+  policy_arns       = [aws_iam_policy.read_workload_secrets.arn]
 }
