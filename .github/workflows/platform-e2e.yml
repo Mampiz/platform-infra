@@ -6,9 +6,9 @@ name: platform-e2e
 on:
   push:
     branches: [main]
-    paths: ["gitops/**", "infra/modules/argocd/**", "infra/envs/kind/**", "scripts/**", ".github/kind/**", ".github/workflows/platform-e2e.yml"]
+    paths: ["gitops/**", "infra/modules/argocd/**", "infra/envs/kind/**", "scripts/**", ".github/actions/**", ".github/kind/**", ".github/workflows/platform-e2e.yml"]
   pull_request:
-    paths: ["gitops/**", "infra/modules/argocd/**", "infra/envs/kind/**", "scripts/**", ".github/kind/**", ".github/workflows/platform-e2e.yml"]
+    paths: ["gitops/**", "infra/modules/argocd/**", "infra/envs/kind/**", "scripts/**", ".github/actions/**", ".github/kind/**", ".github/workflows/platform-e2e.yml"]
   workflow_dispatch:
 
 permissions:
@@ -30,42 +30,10 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+      - uses: ./.github/actions/platform-on-kind
         with:
-          terraform_version: 1.17.2
-          terraform_wrapper: false
-
-      - uses: helm/kind-action@ea822c7bf1874f08e5a491df991c228edffc3376 # v1.15.2
-        with:
-          version: v0.33.0
-          config: .github/kind/platform.yaml
-          cluster_name: platform
-
-      # Only needed while the repository is private. The token expires with the
-      # job, and so does the cluster that holds it.
-      - name: Let Argo CD read this repository
-        env:
-          TOKEN: ${{ github.token }}
-        run: |
-          kubectl create namespace argocd
-          kubectl -n argocd create secret generic platform-infra-repo \
-            --from-literal=type=git \
-            --from-literal=url="https://github.com/${GITHUB_REPOSITORY}.git" \
-            --from-literal=username=x-access-token \
-            --from-literal=password="${TOKEN}"
-          kubectl -n argocd label secret platform-infra-repo argocd.argoproj.io/secret-type=repository
-
-      - name: Install Argo CD with Terraform
-        working-directory: infra/envs/kind
-        env:
-          TF_VAR_revision: ${{ github.event.pull_request.head.sha || github.sha }}
-          TF_IN_AUTOMATION: "true"
-        run: |
-          terraform init -input=false
-          terraform apply -input=false -auto-approve
-
-      - name: Wait for every application
-        run: scripts/wait-apps.sh
+          token: ${{ github.token }}
+          revision: ${{ github.event.pull_request.head.sha || github.sha }}
 
       - name: Verify the platform
         run: scripts/verify-platform.sh

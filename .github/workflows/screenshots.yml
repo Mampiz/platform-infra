@@ -1,0 +1,41 @@
+# Photographs the running platform for the README. The images are an artifact of
+# the run: somebody looks at them before they are committed.
+name: screenshots
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ["docs/assets/capture/**", ".github/workflows/screenshots.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: screenshots-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  KUBE_CONTEXT: kind-platform
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/platform-on-kind
+        with:
+          token: ${{ github.token }}
+          revision: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - name: Capture
+        run: docs/assets/capture/capture.sh
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with:
+          name: screenshots
+          path: shots/
