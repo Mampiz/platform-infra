@@ -56,6 +56,12 @@ require_quota() {
     || die "this account may run ${quota} vCPUs and the nodes need ${NODE_VCPUS}. Ask for more: aws service-quotas request-service-quota-increase --service-code ec2 --quota-code L-1216C47A --desired-value 16"
 }
 
+# Argo CD reads this repository from inside the cluster, without a credential.
+require_public_repo() {
+  [ "$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "https://api.github.com/repos/${REPO}")" = 200 ] \
+    || die "github.com/${REPO} is private, so Argo CD could not read it. Make it public first: gh repo edit ${REPO} --visibility public --accept-visibility-change-consequences"
+}
+
 # The Kubernetes API only accepts the address this script runs from.
 allow_my_address() {
   local ip
@@ -95,6 +101,7 @@ up() {
   preflight
   require_budget
   require_quota
+  require_public_repo
   allow_my_address
 
   say "Network, cluster and roles (about ${HOURLY_USD} USD per hour from here on)"

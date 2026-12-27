@@ -35,4 +35,4 @@ What stays between sessions: the state bucket (under 0.01 USD per month), the bu
 
 ## Why not smaller
 
-Pods per node are limited by network addresses before memory: 17 on a t3.medium, 35 on a t3.large. The platform runs about 40 pods. Three t3.medium would save 0.046 USD per hour, but they need 6 vCPUs and a new AWS account may run 5.
+Pods per node are limited by network addresses before memory: 17 on a t3.medium, 35 on a t3.large. The platform runs about 35 pods, so two t3.medium leave no room. Three t3.medium would save 0.046 USD per hour, but they need 6 vCPUs and a new AWS account may run 5.
