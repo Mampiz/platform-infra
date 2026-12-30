@@ -114,7 +114,7 @@ On AWS it is `make up` and `make down`. The [runbook](docs/RUNBOOK.md) has the s
 | Prometheus and Grafana | Metrics of all of the above, with dashboards |
 | cert-manager, metrics-server | Webhook certificates and autoscaling metrics |
 
-The first four are projects of mine. Serving models on GPUs is the next layer, in a repository of its own: `inference-platform`.
+The first four are projects of mine. Serving models on GPUs is the next layer, in a repository of its own: [inference-platform](https://github.com/Mampiz/inference-platform).
 
 ## Repository
 

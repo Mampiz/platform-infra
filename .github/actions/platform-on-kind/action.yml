@@ -2,9 +2,6 @@ name: Platform on kind
 description: Creates a kind cluster, installs Argo CD with Terraform and waits for every application
 
 inputs:
-  token:
-    description: Lets Argo CD read this repository while it is private. It expires with the job, and so does the cluster that holds it
-    required: true
   revision:
     description: Commit that Argo CD deploys
     required: true
@@ -22,19 +19,6 @@ runs:
         version: v0.33.0
         config: .github/kind/platform.yaml
         cluster_name: platform
-
-    - name: Let Argo CD read this repository
-      shell: bash
-      env:
-        TOKEN: ${{ inputs.token }}
-      run: |
-        kubectl create namespace argocd
-        kubectl -n argocd create secret generic platform-infra-repo \
-          --from-literal=type=git \
-          --from-literal=url="https://github.com/${GITHUB_REPOSITORY}.git" \
-          --from-literal=username=x-access-token \
-          --from-literal=password="${TOKEN}"
-        kubectl -n argocd label secret platform-infra-repo argocd.argoproj.io/secret-type=repository
 
     - name: Install Argo CD with Terraform
       shell: bash

@@ -87,7 +87,7 @@ The Argo CD password is in the cluster: `kubectl --context platform-dev -n argoc
 | `this account may run N vCPUs` | Default quota of a new account | Run the command it prints and wait for the approval |
 | `kubectl` times out against EKS | Your public address changed. The API only accepts the one `make up` ran from | `make up` again: it changes the allowed address and nothing else |
 | `Error acquiring the state lock` | Another run is active, or one was killed | Check that nobody is running Terraform, then `terraform force-unlock <id>` |
-| Every application says `Unknown` | Argo CD cannot read this repository, because it is private | Make it public, or add a repository secret in the `argocd` namespace, as `platform-e2e.yml` does |
+| Every application says `Unknown` | Argo CD cannot read the repository, for example a private copy of this one | Add a [repository secret](https://argo-cd.readthedocs.io/en/stable/operator-manual/declarative-setup/#repositories) in the `argocd` namespace |
 | `llm-gateway` waits in `CreateContainerConfigError` | The secret has no value | `scripts/seed-secrets.sh`, then `kubectl -n external-secrets get clustersecretstore platform -o yaml` for the reason |
 | `AccessDenied` in external-secrets | The names in the IAM trust policy and the service account differ | Compare `infra/envs/dev/main.tf` with `gitops/platform/templates/external-secrets.yaml` |
 | Unsigned images are admitted in `governed` | provenance-gate is down, and its `failurePolicy` is `Ignore` | `kubectl -n provenance-gate-system get pods` |

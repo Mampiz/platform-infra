@@ -32,7 +32,6 @@ jobs:
 
       - uses: ./.github/actions/platform-on-kind
         with:
-          token: ${{ github.token }}
           revision: ${{ github.event.pull_request.head.sha || github.sha }}
 
       - name: Verify the platform

@@ -26,4 +26,4 @@ ADR 0002 lets Terraform install Argo CD and nothing else inside the cluster. Tha
 
 - A new cluster needs no manual step after `apply`.
 - A component that never becomes healthy stops every later wave. That is intended, and `scripts/wait-apps.sh` prints which one it is.
-- While this repository is private, Argo CD needs a credential to read it. It is created outside Terraform, for the same reason as every other secret.
+- Argo CD reads this repository without a credential, because it is public. A private copy needs one, created outside Terraform, for the same reason as every other secret.
