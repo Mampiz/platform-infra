@@ -3,4 +3,4 @@ kind: Kustomization
 namespace: llm-gateway
 resources:
   - external-secret.yaml
-  - https://raw.githubusercontent.com/Mampiz/llm-gateway/v1.0.1/deploy/prometheus-rules.yaml
+  - https://raw.githubusercontent.com/Mampiz/llm-gateway/v1.0.2/deploy/prometheus-rules.yaml

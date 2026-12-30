@@ -3,8 +3,8 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
-  - https://github.com/Mampiz/idp-backstage/releases/download/v0.1.0/status-api.yaml
-  - https://github.com/Mampiz/idp-backstage/releases/download/v0.1.0/scaffolder.yaml
+  - https://github.com/Mampiz/idp-backstage/releases/download/v0.1.1/status-api.yaml
+  - https://github.com/Mampiz/idp-backstage/releases/download/v0.1.1/scaffolder.yaml
   - external-secret.yaml
 patches:
   # The release uses NodePorts because it targets a laptop. On a real cluster
