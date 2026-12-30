@@ -4,6 +4,12 @@ variable "chart_version" {
   default     = "10.20.14"
 }
 
+variable "chart_values" {
+  type        = any
+  description = "Values for the argo-cd chart that only one environment needs. They win over values.yaml."
+  default     = {}
+}
+
 variable "apps_chart_version" {
   type        = string
   description = "Version of the argocd-apps Helm chart, which creates the root Application."

@@ -8,7 +8,7 @@ resource "helm_release" "argocd" {
   namespace        = "argocd"
   create_namespace = true
 
-  values = [file("${path.module}/values.yaml")]
+  values = [file("${path.module}/values.yaml"), yamlencode(var.chart_values)]
 
   # Nothing can use Argo CD before it answers, so do not report success earlier.
   wait    = true

@@ -30,6 +30,19 @@ run "root_application_follows_the_requested_revision" {
   }
 }
 
+run "an_environment_can_override_the_chart" {
+  command = plan
+
+  variables {
+    chart_values = { redis = { image = { repository = "example.com/redis" } } }
+  }
+
+  assert {
+    condition     = yamldecode(helm_release.argocd.values[1]).redis.image.repository == "example.com/redis"
+    error_message = "Values of one environment must come after the shared ones."
+  }
+}
+
 run "refuses_an_unknown_environment" {
   command = plan
 

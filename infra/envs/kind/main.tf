@@ -26,4 +26,10 @@ module "argocd" {
   environment = "kind"
   repo_url    = var.repo_url
   revision    = var.revision
+
+  # The chart takes Redis from ECR Public, which often refuses GitHub's shared
+  # runners with "429 Too Many Requests". This is the same image, by digest.
+  chart_values = {
+    redis = { image = { repository = "docker.io/library/redis" } }
+  }
 }
