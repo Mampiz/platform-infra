@@ -11,7 +11,7 @@ versions:
   externalSecrets: 3.0.0
   kubePrometheusStack: 96.11.0
   metricsServer: 3.14.0
-  webappOperator: 1.1.4
+  webappOperator: 1.1.5
   llmGateway: v1.0.1
   provenanceGate: v0.1.0
 
