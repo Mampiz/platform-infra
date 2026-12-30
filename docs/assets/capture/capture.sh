@@ -25,7 +25,8 @@ pip install -q playwright==1.66.1
 playwright install --with-deps chromium >/dev/null
 
 scripts/scale-test.sh 60
-sleep "$((started + 330 - SECONDS))"
+left=$((started + 330 - SECONDS))
+if ((left > 0)); then sleep "${left}"; fi
 
 ARGOCD_PASSWORD="$(k -n argocd get secret argocd-initial-admin-secret -o jsonpath='{.data.password}' | base64 -d)"
 GRAFANA_PASSWORD="$(k -n monitoring get secret grafana-admin -o jsonpath='{.data.password}' | base64 -d)"
